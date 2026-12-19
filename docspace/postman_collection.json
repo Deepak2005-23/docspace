@@ -1,0 +1,87 @@
+{
+  "info": {
+    "name": "DocSpace API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run 'Register' (or 'Login') first. The token is saved automatically and used by all other requests."
+  },
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080" },
+    { "key": "token", "value": "" },
+    { "key": "docId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. Register",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Deepak\",\n  \"email\": \"deepak@example.com\",\n  \"password\": \"secret123\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "if (r.token) pm.collectionVariables.set('token', r.token);"] } }]
+    },
+    {
+      "name": "2. Login",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"deepak@example.com\",\n  \"password\": \"secret123\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "if (r.token) pm.collectionVariables.set('token', r.token);"] } }]
+    },
+    {
+      "name": "3. Create document",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/documents",
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Java Notes\",\n  \"content\": \"Java is a programming language\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": ["const r = pm.response.json();", "if (r.id) pm.collectionVariables.set('docId', r.id);"] } }]
+    },
+    { "name": "4. Get my documents (mine + shared)", "request": { "method": "GET", "url": "{{baseUrl}}/api/documents" } },
+    { "name": "5. Search documents", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/api/documents?q=java", "host": ["{{baseUrl}}"], "path": ["api", "documents"], "query": [{ "key": "q", "value": "java" }] } } },
+    { "name": "6. Get one document", "request": { "method": "GET", "url": "{{baseUrl}}/api/documents/{{docId}}" } },
+    {
+      "name": "7. Update document",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/documents/{{docId}}",
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Java Notes v2\",\n  \"content\": \"Java is a programming language used for backend apps\"\n}" }
+      }
+    },
+    {
+      "name": "8. Rename document",
+      "request": {
+        "method": "PUT",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/documents/{{docId}}/rename",
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"Renamed Notes\"\n}" }
+      }
+    },
+    {
+      "name": "9. Share document (needs the other user registered)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/documents/{{docId}}/share",
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"ajay@example.com\",\n  \"permission\": \"VIEW\"\n}" }
+      }
+    },
+    { "name": "10. List who has access", "request": { "method": "GET", "url": "{{baseUrl}}/api/documents/{{docId}}/shares" } },
+    {
+      "name": "11. Upload .txt / .md file",
+      "request": {
+        "method": "POST",
+        "url": "{{baseUrl}}/api/documents/upload",
+        "body": { "mode": "formdata", "formdata": [{ "key": "file", "type": "file", "src": [] }] }
+      }
+    },
+    { "name": "12. Delete document", "request": { "method": "DELETE", "url": "{{baseUrl}}/api/documents/{{docId}}" } }
+  ]
+}
